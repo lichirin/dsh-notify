@@ -8,8 +8,8 @@
   `8727238`（*fix: toast click targets desktop app when installed, browser otherwise*），
   版本 `1.0.0`。副本内**没有 `.git`**，与上游比对请用备份目录。
 - 上游原样备份：`dsh-plugins/dsh-notify.upstream-backup`
-- 目标环境：DSH `0.1.5-rc.1`（Windows 11, Node v24.19.0）
-- 改动文件：`lib/index.js`、`lib/client.js`、`test/notify.test.mjs`（其余逐字节等于上游）
+- 目标环境：DSH `0.2.0-rc.2`（Windows 11, Node v24.19.0）；此前适配过 `0.1.5-rc.1` / `0.1.7-rc.1`
+- 改动文件：`lib/index.js`、`lib/client.js`、`test/notify.test.mjs`、`package.json`（仅版本号，其余逐字节等于上游）
 
 ---
 
@@ -152,7 +152,26 @@
 
 ---
 
-## 配置参考
+## 第 7 轮：适配 DSH 0.2.0-rc.2（toast 点击地址改用宿主实时端口）
+
+0.2.0-rc.2 上把宿主侧用到的 API 逐条核对了一遍，**事件与插槽都没变**
+（`session/event`、`turn/start`、`turn/end`、`tool/call`、`approval/asked`、`session/title`、
+`agent/error`、`goal/changed`、`webServer.register({ kind: 'exact', path, handler })`），
+`session.header.origin === 'subagent'` 与 `delegationDepth` 也还在，因此前六轮的逻辑无需改动。
+`goals.get(agent)` 返回的 view 依旧带 `activation`（`dsh-goal/lib/index.js` 的 `view()`），
+第 2 轮的「goal 自动续行不刷屏」照常生效。
+
+唯一需要修的是点击落点：
+
+1. **toast 点击地址写死了 3080** —— `buildNotifyArgs()` 里硬编码
+   `-Url http://127.0.0.1:3080`，而桌面壳并不监听 3080（它固定用自有端口）。
+   现象是通知点得开、但打开的页面是空的。
+   现改为 `resolveNotifyUrl()`：通知发出时从宿主的 `webServer` 服务读实时端口
+   （`ctx.get('webServer').port`），取不到才退回 3080。之所以在通知时读而不是 `apply()` 时读，
+   是因为 `apply()` 阶段 web 服务可能还没进入监听。
+   `hostCtx` 在 `__resetForTests()` 里一并复位，测试钩子行为不变。
+
+---
 
 文件：`~/.dsh/dsh-notify.json`（`DSH_HOME` 感知）。
 **每次通知都会重新读取**，改完立即生效，无需重启。文件可以为**局部**——只写你想改的键，
@@ -209,11 +228,17 @@ goal 与回合的配对、HTTP 路由。
 ## 安装与卸载
 
 ```powershell
-# 安装（已装）
-dsh plugin --profile web add "link:<克隆下来的目录>"
-# 卸载
-dsh plugin --profile web remove dsh-notify
+# 普通 profile（web 等）
+dsh plugin --profile <profile> add "link:<克隆下来的目录>"
+# 桌面版的 desktop profile：`dsh plugin` 会拒绝（"managed exclusively by the
+# Electron application"），要走桌面宿主自带的 CLI：
+$env:ELECTRON_RUN_AS_NODE = '1'
+& '<安装目录>\DeepSeek Harness.exe' `
+  '<安装目录>\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-desktop-host\lib\cli.js' `
+  plugin --profile desktop add "link:<克隆下来的目录>"
+# 卸载：把 add 换成 remove，包名写 dsh-notify
 ```
 
-改完源码需**重启 `dsh web` 后端进程**（bundle 层与宿主半边在启动时加载），
+安装后 profile 的 `dsh.profile.bundles` 会自动带上本插件（宿主在包管理器操作后
+reconcile），不用手改。改完源码需**重启宿主进程**（bundle 层与宿主半边在启动时加载），
 客户端半边的文案改动刷新页面即可。
