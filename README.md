@@ -4,7 +4,7 @@
 
 简体中文 | [English](README.en.md)
 
-## 本副本（DeepSeek Harness 0.1.7-rc.1）
+## 本副本（DeepSeek Harness 0.2.2-rc.5）
 
 功能：一轮对话结束、出错、达成目标时，如果窗口不在前台，就弹出 Windows 通知并播放声音。需要你回答或批准时，即使窗口在前台也会提醒。会话头部有一颗铃铛，用来静音和调音量。
 
@@ -19,7 +19,7 @@ dsh web
 
 > DeepSeek Harness 对话完成通知插件 —— 回合完成、出错、目标完成、提问、审批时，在你**离开应用**时弹出 Windows 通知（toast + 提示音），前台自动静默。零配置，会话头部铃铛即控制中心。
 
-![Check](https://github.com/aokamoaki/dsh-notify/actions/workflows/check.yml/badge.svg) ![version](https://img.shields.io/badge/version-1.0.0-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![node](https://img.shields.io/badge/node-%3E%3D22.13-339933) ![dsh](https://img.shields.io/badge/DSH-web-4d6bfe) ![tests](https://img.shields.io/badge/tests-22%20passed-brightgreen)
+![Check](https://github.com/aokamoaki/dsh-notify/actions/workflows/check.yml/badge.svg) ![version](https://img.shields.io/badge/version-1.0.2-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![node](https://img.shields.io/badge/node-%3E%3D22.13-339933) ![dsh](https://img.shields.io/badge/DSH-0.2.2--rc.5-4d6bfe) ![tests](https://img.shields.io/badge/tests-64%20passed-brightgreen)
 
 ---
 

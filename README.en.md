@@ -2,7 +2,7 @@
 
 > Conversation-completion notifications for DeepSeek Harness — Windows toast + sound when a turn finishes, errors, a goal completes, or the agent asks/needs approval. Alerts fire only while you are **away from the app**; they go quiet when you are looking at it. Zero-config, with a bell in the conversation header as the control center.
 
-[![Check](https://github.com/aokamoaki/dsh-notify/actions/workflows/check.yml/badge.svg)](https://github.com/aokamoaki/dsh-notify/actions/workflows/check.yml) [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![node](https://img.shields.io/badge/node-%3E%3D22.13-339933)](package.json) [![tests](https://img.shields.io/badge/tests-22%20passed-brightgreen)](test)
+[![Check](https://github.com/aokamoaki/dsh-notify/actions/workflows/check.yml/badge.svg)](https://github.com/aokamoaki/dsh-notify/actions/workflows/check.yml) [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![node](https://img.shields.io/badge/node-%3E%3D22.13-339933)](package.json) [![dsh](https://img.shields.io/badge/DSH-0.2.2--rc.5-4d6bfe)](package.json) [![tests](https://img.shields.io/badge/tests-64%20passed-brightgreen)](test)
 
 ---
 

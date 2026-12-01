@@ -8,7 +8,7 @@
   `8727238`（*fix: toast click targets desktop app when installed, browser otherwise*），
   版本 `1.0.0`。副本内**没有 `.git`**，与上游比对请用备份目录。
 - 上游原样备份：`dsh-plugins/dsh-notify.upstream-backup`
-- 目标环境：DSH `0.2.0-rc.2`（Windows 11, Node v24.19.0）；此前适配过 `0.1.5-rc.1` / `0.1.7-rc.1`
+- 目标环境：DSH `0.2.2-rc.5`（Windows 11, Node v24.19.0）；此前适配过 `0.1.5-rc.1` / `0.1.7-rc.1` / `0.2.0-rc.2`
 - 改动文件：`lib/index.js`、`lib/client.js`、`test/notify.test.mjs`、`package.json`（仅版本号，其余逐字节等于上游）
 
 ---
