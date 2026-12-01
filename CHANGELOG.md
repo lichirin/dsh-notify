@@ -2,6 +2,24 @@
 
 本插件的版本历史。语义化版本（[SemVer](https://semver.org/lang/zh-CN/)）。
 
+## [1.0.2] - 2026-12-01
+
+适配 DeepSeek Harness `0.2.2-rc.5`。宿主侧事件、插槽与 HTTP 路由契约逐条核对后均未变化
+（`session/event`、`turn/start`、`turn/end`、`approval/asked`、`agent/error`、`goal/changed`、
+`webServer.register({ kind: 'exact', path, handler })`、`session.header.origin === 'subagent'`、
+`delegationDepth`），因此通知逻辑无需改动。
+
+### Fixed
+
+- **`dsh.client.inject` 声明了已不存在的包**：原先注入 `@deepseek-ai/dsh-client-runtime`，
+  但该包在 0.2.2-rc.5 的包清单中已不存在。运行时对 graph 里查不到的 `inject` 目标是
+  **静默跳过**（`if (dependency !== void 0)`），所以不会报错也不会阻塞加载——属于纯噪音。
+  现已移除，只保留确实存在的 `@deepseek-ai/dsh-client-ui-conversation`。
+
+## [1.0.1] - 2026-09-06
+
+- toast 点击地址改用宿主实时端口（见 `LOCAL-CHANGES.md` 第 7 轮）
+
 ## [1.0.0] - 2026-08-16
 
 **首次公开发布**。功能与稳定性达到正式发布标准，包含完整的后台触发机制与宿主崩溃防护。

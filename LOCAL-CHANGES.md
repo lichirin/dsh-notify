@@ -173,6 +173,35 @@
 
 ---
 
+## 第 8 轮：适配 DSH 0.2.2-rc.5
+
+把宿主侧用到的每一条 API 都对着 `0.2.2-rc.5` 的 `app.asar` 重新核对了一遍，**行为契约全部未变**：
+
+| 依赖 | 结论 |
+|---|---|
+| `session/event` + `turn/start` / `turn/end` | 存在，`event.data.turn` / `reason.kind` 形状不变 |
+| `agent/error`、`goal/changed` | 存在 |
+| `approval/asked` | 仍是 session 事件（`dsh-session` / `dsh-user-approval` 都在发） |
+| `webServer.register({ kind: 'exact', path, handler })` | 契约一致（`dsh-host-webserver` 的 `register(route)`） |
+| `slots` + `conversation.session.header.utilities` | 插槽仍在（`dsh-client-ui-conversation` 注册） |
+| `session.header.origin === 'subagent'` / `delegationDepth` | 字段仍在，校验逻辑不变 |
+| `window.__ModuleLoader__.load({ id, factory })` | 仍是当前 client-bundle 产物格式 |
+
+因此第 1~7 轮的逻辑无需改动。唯一的改动是一处**陈旧声明**：
+
+- `package.json` 的 `dsh.client.inject` 里去掉了 `@deepseek-ai/dsh-client-runtime`。
+  该包在 0.2.2-rc.5 已不存在。查 `dsh-client-modules` 的实现确认：graph 里查不到的
+  `inject` 目标会被**静默跳过**
+  （`for (const packageName of row.inject) { const dependency = this.graphRows.get(packageName); if (dependency !== void 0) … }`），
+  既不报错也不阻塞加载，纯属噪音，故清除。
+
+实测验证：以 `link:` 方式装进 `web` profile，宿主启动打印 `[dsh-notify] plugin loaded`，
+`GET /dsh-notify/config` 与 `GET /dsh-notify/foreground` 均返回 200；
+无头 Chrome 打开真实页面并进入会话后，会话头部铃铛（`.dsn-btn`）与前端上报链路正常挂载，
+控制台 0 error、0 exception。
+
+---
+
 文件：`~/.dsh/dsh-notify.json`（`DSH_HOME` 感知）。
 **每次通知都会重新读取**，改完立即生效，无需重启。文件可以为**局部**——只写你想改的键，
 其余保持默认（与默认值做浅合并）。
