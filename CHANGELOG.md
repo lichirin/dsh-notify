@@ -2,6 +2,19 @@
 
 本插件的版本历史。语义化版本（[SemVer](https://semver.org/lang/zh-CN/)）。
 
+## [1.0.3] - 2026-12-01
+
+### Fixed
+
+- **通知图标显示为空白框**：`dsh.ico` 原先只有一个 32×32 条目，且目录项里
+  `wBitCount` 写的是 `0`（BMP 条目的非法值），Windows 因此解析失败，toast 左侧的
+  应用图标退化成空白占位框。现改为从官方 DeepSeek Harness 应用图标
+  （`resources/icon.png`）重建的标准多尺寸 ICO：16/24/32/48/64/128/256 七档、
+  `bpp=32`、PNG 压缩条目。
+- **`IconLocation` 里带 `..` 段**：`notify.ps1` 之前把 `lib\..\dsh.ico` 原样写进快捷方式，
+  某些组件和图标缓存无法解析相对段。现改为 `[System.IO.Path]::GetFullPath()` 解析成
+  绝对路径再写入。
+
 ## [1.0.2] - 2026-12-01
 
 适配 DeepSeek Harness `0.2.2-rc.5`。宿主侧事件、插槽与 HTTP 路由契约逐条核对后均未变化

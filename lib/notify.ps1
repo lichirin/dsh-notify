@@ -80,8 +80,11 @@ if (-not $NoToast) {
         $sc = $ws.CreateShortcut($lnkPath)
         $sc.TargetPath = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
         $expectedArgs = '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $activateScript + '"'
-        $icoPath = Join-Path $PSScriptRoot '..\dsh.ico'
-        if (Test-Path $icoPath) { $sc.IconLocation = "$icoPath, 0" }
+        # Resolve to a full path: the shell stores IconLocation verbatim, and a
+        # literal `..\` segment makes some components (and Windows' icon cache)
+        # fail to resolve it, which shows up as a blank box on the toast.
+        $icoPath = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\dsh.ico'))
+        if (Test-Path $icoPath) { $sc.IconLocation = "$icoPath,0" }
         $needAumid = -not (Test-Path $lnkPath)
         if ($sc.Arguments -ne $expectedArgs) { $sc.Arguments = $expectedArgs; $needAumid = $true }
         $sc.Save()
