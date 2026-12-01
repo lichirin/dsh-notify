@@ -1,6 +1,6 @@
 {
   "name": "dsh-notify",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": false,
   "type": "module",
   "description": "Conversation-completion notifications for DeepSeek Harness: Windows toast + sound on turn done / error / goal, plus ask & approval alerts - foreground-suppressed, background-only, with a volume-adjustable bell in the conversation header.",

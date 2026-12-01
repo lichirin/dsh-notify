@@ -2,6 +2,20 @@
 
 本插件的版本历史。语义化版本（[SemVer](https://semver.org/lang/zh-CN/)）。
 
+## [1.0.4] - 2026-12-01
+
+### Fixed
+
+- **通知图标仍显示通用纸张图标**（`1.0.3` 只修好了 ICO 文件本身，没修好解析链路）。
+  根因：Windows 从 AUMID 快捷方式的 `IconLocation` 取图标时，若该路径位于带
+  `Deny` ACE 的目录下，会静默退回通用「文档」占位图标。DSH 的 workspace 沙箱
+  给整个工作区树加了一条 `Everyone: Deny DeleteSubdirectoriesAndFiles`，
+  而插件正装在工作区内，因此图标永远解析不出来。
+  实测同一份 `.ico`：工作区内 `meanLuma=232`（通用图标），
+  `%LOCALAPPDATA%` 下 `meanLuma=209`（鲸鱼）。
+  现改为把 `dsh.ico` 镜像到 `%LOCALAPPDATA%\dsh-notify\dsh-notify.ico`
+  （长度与 mtime 未变则跳过复制），快捷方式的 `IconLocation` 指向该副本。
+
 ## [1.0.3] - 2026-12-01
 
 ### Fixed

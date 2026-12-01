@@ -82,9 +82,33 @@ if (-not $NoToast) {
         $expectedArgs = '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $activateScript + '"'
         # Resolve to a full path: the shell stores IconLocation verbatim, and a
         # literal `..\` segment makes some components (and Windows' icon cache)
-        # fail to resolve it, which shows up as a blank box on the toast.
-        $icoPath = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\dsh.ico'))
-        if (Test-Path $icoPath) { $sc.IconLocation = "$icoPath,0" }
+        # fail to resolve it.
+        #
+        # Mirror the icon into %LOCALAPPDATA% and point the shortcut there. The
+        # shell refuses to extract an icon that lives under a directory carrying
+        # a Deny ACE -- DSH's workspace sandbox adds one over the whole workspace
+        # tree -- so an IconLocation inside it silently degrades to the generic
+        # "document" placeholder. A user-writable directory outside the workspace
+        # resolves correctly (verified: same .ico, luma 232 vs 209).
+        $icoSrc = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\dsh.ico'))
+        $icoDst = $null
+        if (Test-Path $icoSrc) {
+            $icoDir = Join-Path $env:LOCALAPPDATA 'dsh-notify'
+            $candidate = Join-Path $icoDir 'dsh-notify.ico'
+            try {
+                if (-not (Test-Path $icoDir)) { New-Item -ItemType Directory -Path $icoDir -Force | Out-Null }
+                $needCopy = $true
+                if (Test-Path $candidate) {
+                    $srcInfo = Get-Item $icoSrc
+                    $dstInfo = Get-Item $candidate
+                    if ($srcInfo.Length -eq $dstInfo.Length -and $dstInfo.LastWriteTimeUtc -ge $srcInfo.LastWriteTimeUtc) { $needCopy = $false }
+                }
+                if ($needCopy) { Copy-Item $icoSrc $candidate -Force }
+                if (Test-Path $candidate) { $icoDst = $candidate }
+            } catch { }
+            if ($null -eq $icoDst) { $icoDst = $icoSrc }
+            $sc.IconLocation = "$icoDst,0"
+        }
         $needAumid = -not (Test-Path $lnkPath)
         if ($sc.Arguments -ne $expectedArgs) { $sc.Arguments = $expectedArgs; $needAumid = $true }
         $sc.Save()
